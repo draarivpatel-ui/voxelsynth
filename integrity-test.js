@@ -693,6 +693,24 @@ test('CI and the README both run the unified npm test command covering all five 
   assert.match(readme, /npm test/);
 });
 
+test('README and upgrade writeup agree on the verified five-suite counts', () => {
+  const combined = fs.readFileSync(__dirname + '/README.md', 'utf8') + '\n' + fs.readFileSync(__dirname + '/DEVPOST_UPGRADE.md', 'utf8');
+  const needles = [
+    '**569 tests, 569 passed, 0 failed, 0 skipped**',
+    '| Engine | `node --test test.js` | 135 passed, 0 failed |',
+    '| File schemas and precision | `node --test export-test.js` | 47 passed, 0 failed |',
+    '| Export integrity and audit | `node --test integrity-test.js` | 99 passed, 0 failed |',
+    '| DOM and interaction | `node --test ui-test.js` | 65 passed, 0 failed |',
+    '| Manufacturing lab | `node --test mfg-test.js` | 223 passed, 0 failed |',
+    '| Full suite | `npm test` | 569 passed, 0 failed |',
+    '| Engine suite | 135 passed, 0 failed |',
+    '| Export and precision suite | 47 passed, 0 failed |',
+    '| Strict DOM/UI suite | 65 passed, 0 failed |',
+    '| Full suite | 569 passed, 0 failed, 0 skipped |'
+  ];
+  assert.deepEqual(needles.map((needle) => [needle, combined.includes(needle)]), needles.map((needle) => [needle, true]));
+});
+
 /* ----------------------------- Studio UI ----------------------------- */
 
 test('the page exposes a polite live announcer for silent actions', () => {

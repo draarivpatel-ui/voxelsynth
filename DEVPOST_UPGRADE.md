@@ -42,19 +42,19 @@ UI correctness mattered just as much. A cut layer originally hid its top faces a
 - A stronger manifold certificate with counted oriented edges, vertex link cycles and component-aware genus.
 - Four independently reparsed manufacturing formats and exact editable project recovery.
 - 32 revisions of geometry recovery, accessible cell editing, live coordinate inspection and high DPI picking.
-- 173 passing automated tests, including all 256 local 2 x 2 x 2 occupancy configurations and malformed export/input cases.
+- 569 passing automated tests, including all 256 local 2 x 2 x 2 occupancy configurations and malformed export/input cases.
 - A local browser application that needs no server computation or dependency installation.
 
 ## Verification numbers
 
-Measured from the final implementation on 2026-11-15. The automated run used Node v24.16.0.
+Measured from the verified implementation on 2026-11-26. The automated run used Node v26.8.1.
 
 | Check | Verified result |
 | --- | --- |
-| Engine suite | 103 passed, 0 failed |
-| Export and precision suite | 35 passed, 0 failed |
-| Strict DOM/UI suite | 35 passed, 0 failed |
-| Full suite | 173 passed, 0 failed, 0 skipped |
+| Engine suite | 135 passed, 0 failed |
+| Export and precision suite | 47 passed, 0 failed |
+| Strict DOM/UI suite | 65 passed, 0 failed |
+| Full suite | 569 passed, 0 failed, 0 skipped |
 | Local occupancy configurations | 256 masks preserve volume and exposed-face triangle counts |
 | Showcase export paths | 5 presets x 4 manufacturing formats, plus project occupancy, pass round trips |
 | Fractional-pitch recipe checks | All 5 presets also pass at 20 x 14 x 9 cells and 0.3 mm pitch |
@@ -67,7 +67,7 @@ Default organizer geometry has 4,128 occupied cells, 8,528 triangles and 33,024 
 Reproduce the full suite:
 
 ```sh
-node --test test.js export-test.js ui-test.js
+npm test
 ```
 
 These verification numbers describe automated engine, file and DOM checks. No external slicer run, printer trial or hardware fit certification is claimed. Curves remain stepped at the selected voxel pitch, and the material estimate excludes slicer walls, supports and toolpaths.
