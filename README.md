@@ -2,7 +2,7 @@
 
 **Shape. Inspect. Manufacture.** A local CAD studio that turns an editable voxel lattice into useful parts and mathematical sculptures, then checks the geometry before it leaves your browser.
 
-[Open the studio](https://aariv.me/voxelsynth/) | [Submission story](DEVPOST_UPGRADE.md)
+[Open the studio](https://aariv.xyz/voxelsynth/) | [Submission story](DEVPOST_UPGRADE.md)
 
 Pick a desk organizer, card vault, cable comb, board fixture or blended SDF sensor dock. Edit it with constructive solid geometry, slice it along any axis, audit its printability, test the surface topology and export STL, OBJ, PLY, OpenSCAD or MagicaVoxel VOX. The manufacturing lab compares all six build orientations, profiles every layer and stamps a SHA-256 brief you can verify, tamper-test and share as a `#vs=` link. Sculpture mode adds four algorithmic artworks sampled onto the same lattice, with a timed gallery cycle, exhibition lighting, a turntable and a museum-style exhibition plate export. Every operation runs in plain browser JavaScript. There are no accounts, uploads, runtime packages, remote fonts or build steps.
 
@@ -69,7 +69,7 @@ Exhibition lighting warms the palette and canvas tint in both themes. The turnta
 
 ## Run it
 
-Open [index.html](index.html) directly in a modern browser, or host these files with GitHub Pages. The entry point uses relative local asset paths and works at `https://aariv.me/voxelsynth/`.
+Open [index.html](index.html) directly in a modern browser, or host these files with GitHub Pages. The entry point uses relative local asset paths and works at `https://aariv.xyz/voxelsynth/`.
 
 Node.js is needed only for tests and programmatic use. The browser needs no installation.
 
