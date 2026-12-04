@@ -8,7 +8,7 @@ abstract: >-
 type: software
 license: MIT
 repository-code: "https://github.com/draarivpatel-ui/voxelsynth"
-url: "https://aariv.me/voxelsynth/"
+url: "https://aariv.xyz/voxelsynth/"
 keywords:
   - cad
   - voxel
@@ -29,7 +29,7 @@ preferred-citation:
   version: "2.0.0"
   date-released: "2026-11-15"
   license: MIT
-  url: "https://aariv.me/voxelsynth/"
+  url: "https://aariv.xyz/voxelsynth/"
   authors:
     - family-names: "Patel"
       given-names: "Aariv"

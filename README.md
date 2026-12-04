@@ -2,7 +2,7 @@
 
 **Shape. Inspect. Manufacture.** A local CAD studio that turns an editable voxel lattice into useful parts and mathematical sculptures, then checks the geometry before it leaves your browser.
 
-[Open the studio](https://aariv.xyz/voxelsynth/) | [Submission story](DEVPOST_UPGRADE.md)
+[Open the studio](https://aariv.xyz/voxelsynth/) | [Watch the demo video](https://youtu.be/RIDOEoOnkcU) | [Submission story](DEVPOST_SUBMISSION.md)
 
 Pick a desk organizer, card vault, cable comb, board fixture or blended SDF sensor dock. Edit it with constructive solid geometry, slice it along any axis, audit its printability, test the surface topology and export STL, OBJ, PLY, OpenSCAD or MagicaVoxel VOX. The manufacturing lab compares all six build orientations, profiles every layer and stamps a SHA-256 brief you can verify, tamper-test and share as a `#vs=` link. Sculpture mode adds four algorithmic artworks sampled onto the same lattice, with a timed gallery cycle, exhibition lighting, a turntable and a museum-style exhibition plate export. Every operation runs in plain browser JavaScript. There are no accounts, uploads, runtime packages, remote fonts or build steps.
 
@@ -181,4 +181,8 @@ Voxel resolution controls dimensional accuracy. Curves are stepped surfaces, six
 | [ui-test.js](ui-test.js), [dom-harness.js](dom-harness.js) | 65 UI tests and the strict page contract |
 | [mfg-test.js](mfg-test.js) | 223 manufacturing lab, codec, audit and lab UI tests |
 
-MIT. See [LICENSE](LICENSE).
+## AI-assistance disclosure
+
+AI coding assistance was used in the project workflow for implementation review, debugging support, test design and documentation editing. The geometry behavior, export results, test counts and final claims in this repository are grounded in the deterministic automated suite described above.
+
+MIT. See [LICENSE](LICENSE). The concise Devpost story is in [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md), with the longer technical writeup in [DEVPOST_UPGRADE.md](DEVPOST_UPGRADE.md).
