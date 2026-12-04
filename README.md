@@ -6,6 +6,18 @@
 
 Pick a desk organizer, card vault, cable comb, board fixture or blended SDF sensor dock. Edit it with constructive solid geometry, slice it along any axis, audit its printability, test the surface topology and export STL, OBJ, PLY, OpenSCAD or MagicaVoxel VOX. The manufacturing lab compares all six build orientations, profiles every layer and stamps a SHA-256 brief you can verify, tamper-test and share as a `#vs=` link. Sculpture mode adds four algorithmic artworks sampled onto the same lattice, with a timed gallery cycle, exhibition lighting, a turntable and a museum-style exhibition plate export. Every operation runs in plain browser JavaScript. There are no accounts, uploads, runtime packages, remote fonts or build steps.
 
+## The problem and the 30 second demo
+
+A 3D model can look finished on screen and still fail on the printer, because holes, floating pieces and weak overhangs stay hidden until you slice it. VoxelSynth answers with a lattice you can inspect cell by cell: press **Run 30s Judge Demo** and the studio loads the card vault on the turntable, peels it layer by layer in the printability view, rotates it onto its low-support face and verifies all six export formats, then reports the topology, volume, best orientation and verification result it measured.
+
+![VoxelSynth above the fold: the one-sentence problem statement and the Run 30s Judge Demo button](docs/judge-demo-start.png)
+
+![VoxelSynth during the judge demo: the layer plane sweeping through the card vault with the live step caption](docs/judge-demo-inspect.png)
+
+![VoxelSynth after the judge demo: measured topology, volume, best orientation and export verification in the summary line](docs/judge-demo-complete.png)
+
+Social preview image (1200 by 630): [`docs/og-preview.png`](docs/og-preview.png). The page points `og:image` and `twitter:image` at `https://aariv.xyz/voxelsynth/docs/og-preview.png`.
+
 ## A quick judging path
 
 1. Click **Board fixture**. Four raised standoffs and four open bores are real geometry. The live readout reports total genus 4.
@@ -77,16 +89,16 @@ Node.js is needed only for tests and programmatic use. The browser needs no inst
 npm test
 ```
 
-Current verified result: **569 tests, 569 passed, 0 failed, 0 skipped**. Tests use Node builtins only, and CI runs the same single command.
+Current verified result: **572 tests, 572 passed, 0 failed, 0 skipped**. Tests use Node builtins only, and CI runs the same single command.
 
 | Suite | Command | Verified result |
 | --- | --- | --- |
 | Engine | `node --test test.js` | 135 passed, 0 failed |
 | File schemas and precision | `node --test export-test.js` | 47 passed, 0 failed |
 | Export integrity and audit | `node --test integrity-test.js` | 99 passed, 0 failed |
-| DOM and interaction | `node --test ui-test.js` | 65 passed, 0 failed |
+| DOM and interaction | `node --test ui-test.js` | 68 passed, 0 failed |
 | Manufacturing lab | `node --test mfg-test.js` | 223 passed, 0 failed |
-| Full suite | `npm test` | 569 passed, 0 failed |
+| Full suite | `npm test` | 572 passed, 0 failed |
 
 The engine suite checks all 256 occupancy masks of a 2 x 2 x 2 block, exact center-sampling boundaries, singular contacts, cavities, translations, malformed input, live mirrored edits, printability component and wraparound analysis, and a 2,000,000-cell project snapshot. Format tests check complete STL facets, binary length and little endian records, OBJ index bounds, binary PLY element records and float32 collapse guards, VOX chunk structure and occupancy fidelity, balanced OpenSCAD structure, disjoint cuboid coverage and pitches from 0.000001 to 1,000,000 mm, plus full schema round trips for every sculpture preset.
 

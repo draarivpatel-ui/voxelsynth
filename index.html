@@ -8,7 +8,12 @@
 <meta property="og:description" content="A local voxel and signed-distance CAD studio for inspecting topology, comparing build orientations and verifying manufacturing exports.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aariv.xyz/voxelsynth/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://aariv.xyz/voxelsynth/docs/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VoxelSynth: a voxel part on the turntable beside its watertight mesh proof and 30 second judge demo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aariv.xyz/voxelsynth/docs/og-preview.png">
 <link rel="icon" href="data:,">
 <title>VoxelSynth | Shape. Inspect. Manufacture.</title>
 <link rel="stylesheet" href="style.css">
@@ -35,6 +40,14 @@
     <div><dt>Export triangles</dt><dd id="metric-triangles">0</dd></div>
     <div><dt>Topology</dt><dd id="metric-topology">Checking</dd></div>
   </dl>
+</section>
+<section class="judge-bar" aria-labelledby="judge-problem">
+  <p id="judge-problem">A 3D model can look finished on screen and still fail on the printer, because holes, floating pieces and weak overhangs stay hidden until you slice it; VoxelSynth builds parts from voxels you can inspect cell by cell, proves the mesh is watertight, compares six print orientations and round-trips every export, entirely on your device.</p>
+  <div class="judge-actions">
+    <button id="judge-demo-btn" class="btn btn-primary" type="button" aria-pressed="false" aria-describedby="judge-demo-status">Run 30s Judge Demo</button>
+    <span id="judge-demo-progress" class="judge-progress" aria-hidden="true" hidden><span id="judge-demo-fill" class="judge-progress-fill"></span></span>
+    <span id="judge-demo-status" class="judge-status" role="status" aria-live="polite">Four steps in 30 seconds: shape a part, inspect it layer by layer, choose the best print orientation, verify the exports.</span>
+  </div>
 </section>
 <section class="showcase" aria-labelledby="showcase-heading">
   <h2 id="showcase-heading">Start with a real scenario</h2>
@@ -102,7 +115,7 @@
     <details class="control-details"><summary>Material estimate</summary><div class="field"><label class="mini">Infill (%)<input id="infill" type="number" min="0" max="100" step="5" value="100"></label><label class="mini wide">Material<select id="material"><option value="PLA">PLA (1.24 g/cm3)</option><option value="PETG">PETG (1.27 g/cm3)</option></select></label><p class="field-note">Volume x infill x density is a material estimate. Slicer walls, supports and print time are not modeled.</p></div></details>
   </section>
   <section class="panel panel-view" aria-labelledby="view-heading">
-    <div class="view-head"><h2 id="view-heading" class="panel-title">Inspect the geometry</h2><div class="view-status"><span id="mode-chip" class="chip">box / add</span><span id="slice-chip" class="chip">Z layer 1 / 12</span></div></div>
+    <div class="view-head"><h2 id="view-heading" class="panel-title">Inspect the geometry</h2><div class="view-status"><span id="judge-demo-overlay" class="chip judge-chip" aria-hidden="true" hidden></span><span id="mode-chip" class="chip">box / add</span><span id="slice-chip" class="chip">Z layer 1 / 12</span></div></div>
     <div class="canvas-wrap"><canvas id="viewport" width="900" height="620" tabindex="0" role="application" aria-label="Interactive voxel model" aria-describedby="canvas-instructions"></canvas></div>
     <p class="canvas-hint" id="canvas-instructions">Drag to orbit. Scroll to zoom. Click a face or the layer inset to edit. Focus the canvas to inspect with arrows and toggle with Space.</p>
     <div id="hover-readout" class="inspection-readout">Hover over a face or the inset to read its cell and millimeter coordinates.</div>

@@ -188,6 +188,16 @@ input[type="number"], input[type="text"], select { width: 100%; min-width: 0; he
 .lab-table tbody tr.selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .lab-table tbody tr.best td:first-child { font-weight: 700; color: var(--good); }
 .lab-table .tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--good); border-radius: 4px; color: var(--good); font: 10px var(--mono); }
+
+/* Judge bar: the one-sentence problem statement and the timed demo control. */
+.judge-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 0 clamp(18px, 3vw, 40px) 22px; }
+.judge-bar p { flex: 1 1 480px; max-width: 68ch; margin: 0; font-size: 18px; line-height: 1.5; letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
+.judge-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 440px; }
+.judge-actions .btn-primary { flex: 0 0 auto; white-space: nowrap; }
+.judge-progress { flex: 0 1 88px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.judge-progress-fill { display: block; width: 0; height: 100%; background: var(--accent); }
+.judge-status { flex: 1 1 100%; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+.judge-chip { color: var(--accent-ink); background: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .lab-table-wrap { overflow-x: visible; }
   .lab-table { min-width: 0; }
@@ -317,7 +327,7 @@ input[type="number"], input[type="text"], select { width: 100%; min-width: 0; he
 @media print {
   button, input, select, textarea { display: none !important; }
   :root, [data-theme="dark"] { --bg: #fff; --panel: #fff; --panel-alt: #fff; --ink: #000; --ink-soft: #333; --line: #ccc; --line-strong: #999; --accent: #333; --good: #000; --good-bg: #fff; color-scheme: light; }
-  .topbar-actions, .intro, .showcase, .panel-controls, .help-panel, .slider-row, .row.wrap, .voxel-inspector, .export-section, .footer, .skip-link, .toast { display: none !important; }
+  .topbar-actions, .intro, .judge-bar, .showcase, .panel-controls, .help-panel, .slider-row, .row.wrap, .voxel-inspector, .export-section, .footer, .skip-link, .toast { display: none !important; }
   .workspace, .panel-output { display: block; padding: 0; }
   .panel { border: 0; margin: 12px 0; break-inside: avoid; }
   #viewport { height: 360px; }

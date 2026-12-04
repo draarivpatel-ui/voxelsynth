@@ -32,7 +32,8 @@
     symmetry: 'off', gallery: false, galleryPaused: false, galleryTimer: null, galleryOwnsTurntable: false, occBounds: null,
     shortcuts: true,
     labActive: false, labMaterial: 'PLA', labLayerMm: 0.20, labOrientation: '+z', labLayerSel: 0,
-    labReport: null, labBundle: null, labProfile: null, labSelfTests: null
+    labReport: null, labBundle: null, labProfile: null, labSelfTests: null,
+    demo: null, demoDriving: false
   };
 
   var SCULPTURE_INFO = {
@@ -758,6 +759,7 @@
    * visible toast. The trailing space toggle repeats identical messages. */
   var lastAnnouncement = null;
   function announce(message) {
+    if (state.demoDriving) return;
     lastAnnouncement = lastAnnouncement === message ? message + ' ' : message;
     $('live-announcer').textContent = lastAnnouncement;
   }
@@ -951,6 +953,7 @@
   }
 
   function changeGrid(action, message, presetName) {
+    if (state.demo && !state.demoDriving) endJudgeDemo('Demo ended: you took over the editor. Your changes are kept.');
     var before = snapshot();
     var next = editorGrid(action(V.cloneGrid(state.grid)));
     var unchanged = next.nx === state.grid.nx && next.ny === state.grid.ny && next.nz === state.grid.nz && next.pitchMm === state.grid.pitchMm &&
@@ -1895,7 +1898,135 @@
     updateLab();
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Judge demo                                                        */
+  /* ---------------------------------------------------------------- */
+
+  /* Four timed steps on a quarter-second timer. Each step presses the same
+   * controls a visitor would, so everything shown comes from the lattice that
+   * is loaded at that moment. While the demo drives, the page-wide announcer
+   * stays quiet and the demo's own status line carries each step. */
+  var DEMO_TICK_MS = 250;
+  var DEMO_TICKS = 120;
+  var DEMO_STAGES = [
+    { at: 0, label: 'Shape a part', run: function () {
+      loadPreset('sdCardVault', true);
+      if (!state.turntable) toggleTurntable();
+    } },
+    { at: 36, label: 'Inspect layer by layer', run: function () {
+      if (state.turntable) stopTurntable();
+      if (!state.printCheck) $('toggle-print').click();
+      if (!state.sliceOnly) $('cycle-slice-mode').click();
+    } },
+    { at: 72, label: 'Choose the print orientation', run: function () {
+      if (state.sliceOnly) $('cycle-slice-mode').click();
+      if (!state.labActive || !state.labReport) return 'The six-orientation comparison is on screen below the viewport.';
+      var upright = state.labReport.rows.filter(function (row) { return row.orientation === '+z'; })[0];
+      var alreadyBest = state.labReport.best.orientation === '+z';
+      $('lab-apply-optimal').click();
+      reveal($('lab-verdict'));
+      var best = state.labReport.best;
+      return alreadyBest ? 'Already in the optimal build orientation: ' + fmt(best.overhangCells, 0) + ' overhang cells.'
+        : 'Rotated onto its low-support face: ' + fmt(best.overhangCells, 0) + ' overhang cells, down from ' + fmt(upright.overhangCells, 0) + ' upright.';
+    } },
+    { at: 100, label: 'Verify the exports', run: function () {
+      $('verify-exports').click();
+      reveal($('verification-result'));
+      return $('verification-result').textContent;
+    } }
+  ];
+
+  function reveal(node) {
+    if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'center' });
+  }
+
+  function setJudgeDemoStatus(message) {
+    $('judge-demo-status').textContent = message;
+  }
+
+  /* Runs one demo action with the driving flag set, so the geometry hooks can
+   * tell the demo's own edits from a visitor's. Returns the action's result, or
+   * false if it failed. */
+  function drive(action) {
+    state.demoDriving = true;
+    var result;
+    try { result = action(); }
+    catch (error) {
+      endJudgeDemo('Demo ended early: ' + (error && error.message ? error.message : 'the editor reported an error'));
+      return false;
+    } finally { state.demoDriving = false; }
+    return result;
+  }
+
+  function tickJudgeDemo() {
+    var demo = state.demo;
+    if (!demo) return;
+    if (demo.tick >= DEMO_TICKS) return finishJudgeDemo();
+    var tick = demo.tick++;
+    var stage = 0;
+    for (var k = 1; k < DEMO_STAGES.length; k++) if (tick >= DEMO_STAGES[k].at) stage = k;
+    if (stage !== demo.stage) {
+      demo.stage = stage;
+      var note = drive(DEMO_STAGES[stage].run);
+      if (note === false) return;
+      setJudgeDemoStatus('Judge demo ' + (stage + 1) + ' of ' + DEMO_STAGES.length + ': ' + DEMO_STAGES[stage].label + '.' + (note ? ' ' + note : ''));
+    } else if (stage === 1) {
+      /* Peel the part from its top layer down to the build plate. */
+      var span = DEMO_STAGES[2].at - DEMO_STAGES[1].at;
+      var progress = Math.min(1, (tick - DEMO_STAGES[1].at) / span);
+      drive(function () { setSlice((state.grid.nz - 1) * (1 - progress)); });
+    }
+    if (!state.demo) return;
+    $('judge-demo-fill').style.width = (Math.min(100, (tick / DEMO_TICKS) * 100)).toFixed(1) + '%';
+    $('judge-demo-overlay').textContent = (stage + 1) + '/' + DEMO_STAGES.length + ' ' + DEMO_STAGES[stage].label +
+      ' \u00b7 ' + Math.ceil((DEMO_TICKS - tick) / (1000 / DEMO_TICK_MS)) + ' s left';
+  }
+
+  function startJudgeDemo() {
+    var viewportHeight = Number(window.innerHeight) || 0;
+    var box = canvas.getBoundingClientRect();
+    state.demo = { timer: null, tick: 0, stage: -1 };
+    $('judge-demo-btn').textContent = 'Stop demo';
+    $('judge-demo-btn').setAttribute('aria-pressed', 'true');
+    $('judge-demo-progress').hidden = false;
+    $('judge-demo-overlay').hidden = false;
+    setJudgeDemoStatus('Judge demo started: four steps in 30 seconds.');
+    state.demo.timer = setInterval(tickJudgeDemo, DEMO_TICK_MS);
+    tickJudgeDemo();
+    if (viewportHeight && (box.top < 0 || box.bottom > viewportHeight)) reveal(canvas);
+  }
+
+  function finishJudgeDemo() {
+    var summary = [
+      $('health-badge').textContent + '.',
+      'Enclosed volume ' + $('metric-volume').textContent + '.',
+      $('lab-verdict').textContent,
+      $('verification-result').textContent
+    ].join(' ');
+    endJudgeDemo('Demo complete: four steps in 30 seconds. ' + summary);
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+  }
+
+  function endJudgeDemo(message) {
+    if (state.demo && state.demo.timer !== null) clearInterval(state.demo.timer);
+    state.demo = null;
+    /* Hand back the three view states the demo turned on. */
+    if (state.turntable) stopTurntable();
+    if (state.printCheck) $('toggle-print').click();
+    if (state.sliceOnly) $('cycle-slice-mode').click();
+    $('judge-demo-btn').textContent = 'Run 30s Judge Demo';
+    $('judge-demo-btn').setAttribute('aria-pressed', 'false');
+    $('judge-demo-progress').hidden = true;
+    $('judge-demo-fill').style.width = '0%';
+    $('judge-demo-overlay').hidden = true;
+    setJudgeDemoStatus(message);
+  }
+
   function bindEvents() {
+    on('judge-demo-btn', 'click', function () {
+      if (state.demo) endJudgeDemo('Demo stopped. The studio stays on the last step it reached.');
+      else startJudgeDemo();
+    });
     on('art-mode-toggle', 'click', function () { setArtMode(!state.artMode); });
     on('turntable-toggle', 'click', toggleTurntable);
     on('lighting-toggle', 'click', toggleLighting);

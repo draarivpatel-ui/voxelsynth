@@ -42,7 +42,7 @@ UI correctness mattered just as much. A cut layer originally hid its top faces a
 - A stronger manifold certificate with counted oriented edges, vertex link cycles and component-aware genus.
 - Four independently reparsed manufacturing formats and exact editable project recovery.
 - 32 revisions of geometry recovery, accessible cell editing, live coordinate inspection and high DPI picking.
-- 569 passing automated tests, including all 256 local 2 x 2 x 2 occupancy configurations and malformed export/input cases.
+- 572 passing automated tests, including all 256 local 2 x 2 x 2 occupancy configurations and malformed export/input cases.
 - A local browser application that needs no server computation or dependency installation.
 
 ## Verification numbers
@@ -53,8 +53,8 @@ Measured from the verified implementation on 2026-11-26. The automated run used 
 | --- | --- |
 | Engine suite | 135 passed, 0 failed |
 | Export and precision suite | 47 passed, 0 failed |
-| Strict DOM/UI suite | 65 passed, 0 failed |
-| Full suite | 569 passed, 0 failed, 0 skipped |
+| Strict DOM/UI suite | 68 passed, 0 failed |
+| Full suite | 572 passed, 0 failed, 0 skipped |
 | Local occupancy configurations | 256 masks preserve volume and exposed-face triangle counts |
 | Showcase export paths | 5 presets x 4 manufacturing formats, plus project occupancy, pass round trips |
 | Fractional-pitch recipe checks | All 5 presets also pass at 20 x 14 x 9 cells and 0.3 mm pitch |

@@ -764,3 +764,87 @@ test('responsive controls, orientation rows, print and canvas inset regressions 
   assert.match(app, /aria-label', 'Select build orientation '/);
   assert.match(app, /viewportWidth - 28, state\.viewportWidth < 520 \? 190 : 202/);
 });
+
+/* ---------------- Judge bar and 30 second demo ---------------- */
+
+test('judge bar states the problem above the showcase and the page wires its social preview', () => {
+  const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+  const problem = html.indexOf('id="judge-problem"'), button = html.indexOf('id="judge-demo-btn"'), showcase = html.indexOf('class="showcase-grid"');
+  assert.ok(problem > 0 && button > problem && showcase > button, 'judge bar must precede the showcase');
+  assert.match(html, /<p id="judge-problem"[^>]*>[^<]*\.<\/p>/);
+  assert.match(html, /<button[^>]*id="judge-demo-btn"[^>]*>Run 30s Judge Demo<\/button>/);
+  assert.match(html, /id="judge-demo-status"[^>]*role="status"/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/aariv\.xyz\/voxelsynth\/docs\/og-preview\.png">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(html, /<meta name="twitter:image" content="https:\/\/aariv\.xyz\/voxelsynth\/docs\/og-preview\.png">/);
+});
+
+test('judge demo presses the real controls in four timed steps and ends on live readings', () => {
+  const w = createWorkspace();
+  const demoTimer = () => [...w.timers.values()].find(timer => timer.interval && timer.delay === 250);
+  const turntableTimer = () => [...w.timers.values()].find(timer => timer.interval && timer.delay === 50);
+  w.get('judge-demo-btn').click();
+  assert.ok(demoTimer(), 'demo timer must run on a quarter second');
+  assert.match(w.get('judge-demo-status').textContent, /Judge demo 1 of 4: Shape a part\./);
+  assert.match(w.get('judge-demo-overlay').textContent, /1\/4 Shape a part . 30 s left/);
+  assert.equal(w.get('judge-demo-btn').getAttribute('aria-pressed'), 'true');
+  assert.equal(w.group('data-showcase', 'sdCardVault').getAttribute('aria-pressed'), 'true');
+  assert.equal(w.studio.inspect().turntable, true);
+  const yaw = w.studio.inspect().yawDeg;
+  for (let i = 0; i < 5; i++) turntableTimer().callback();
+  assert.notEqual(w.studio.inspect().yawDeg, yaw, 'the demo must spin the real turntable');
+  let ticks = 1;
+  while (ticks < 37) { demoTimer().callback(); ticks++; }
+  assert.match(w.get('judge-demo-status').textContent, /Judge demo 2 of 4: Inspect layer by layer\./);
+  assert.equal(w.studio.inspect().turntable, false);
+  assert.equal(w.studio.inspect().printCheck, true);
+  assert.equal(w.studio.inspect().sliceOnly, true);
+  const top = w.studio.inspect().slice;
+  const seen = [];
+  while (ticks < 73) { demoTimer().callback(); ticks++; seen.push(w.studio.inspect().slice); }
+  assert.equal(seen[seen.length - 1], 0, 'the layer plane must reach the build plate');
+  assert.ok(seen.every((value, i) => i === 0 || value <= seen[i - 1]), 'the layer plane must only move down');
+  assert.ok(top > 0 && seen.includes(Math.floor(top / 2)), 'the sweep must pass through middle layers');
+  assert.match(w.get('judge-demo-status').textContent, /Judge demo 3 of 4: Choose the print orientation\. Rotated onto its low-support face: \d+ overhang cells, down from \d+ upright\./);
+  assert.equal(w.studio.inspect().sliceOnly, false);
+  assert.match(w.get('lab-verdict').textContent, /Optimal build orientation/);
+  while (ticks < 101) { demoTimer().callback(); ticks++; }
+  assert.match(w.get('judge-demo-status').textContent, /Judge demo 4 of 4: Verify the exports\. 6 formats passed \+ project occupancy\./);
+  assert.match(w.get('verification-result').textContent, /6 formats passed \+ project occupancy/);
+  while (ticks <= 120) { demoTimer().callback(); ticks++; }
+  const summary = w.get('judge-demo-status').textContent;
+  assert.match(summary, /Demo complete: four steps in 30 seconds\. MANIFOLD PASS \| X = -?\d+ \| G = \d+/);
+  assert.match(summary, /Enclosed volume \d+\.\d+ cm3\./);
+  assert.match(summary, /Optimal build orientation .* min estimated\./);
+  assert.match(summary, /6 formats passed \+ project occupancy\. Maximum relative volume error: [\d.]+e[+-]?\d+\./);
+  assert.equal(w.get('judge-demo-btn').textContent, 'Run 30s Judge Demo');
+  assert.equal(w.get('judge-demo-btn').getAttribute('aria-pressed'), 'false');
+  assert.equal(w.get('judge-demo-overlay').hidden, true);
+  assert.equal(w.get('judge-demo-progress').hidden, true);
+  assert.equal(demoTimer(), undefined, 'the demo timer must stop when the demo ends');
+  assert.equal(w.studio.inspect().printCheck, false);
+  assert.equal(w.studio.inspect().turntable, false);
+  clean(w);
+});
+
+test('stopping the demo or editing by hand hands the studio back to the visitor', () => {
+  const w = createWorkspace();
+  const demoTimer = () => [...w.timers.values()].find(timer => timer.interval && timer.delay === 250);
+  w.get('judge-demo-btn').click();
+  w.get('judge-demo-btn').click();
+  assert.match(w.get('judge-demo-status').textContent, /Demo stopped\./);
+  assert.equal(demoTimer(), undefined);
+  assert.equal(w.studio.inspect().turntable, false);
+  assert.equal(w.studio.inspect().printCheck, false);
+  assert.equal(w.get('judge-demo-btn').textContent, 'Run 30s Judge Demo');
+  w.get('judge-demo-btn').click();
+  for (let i = 0; i < 40; i++) demoTimer().callback();
+  w.group('data-showcase', 'rpiPicoMount').click();
+  assert.match(w.get('judge-demo-status').textContent, /Demo ended: you took over the editor\./);
+  assert.equal(demoTimer(), undefined);
+  assert.equal(w.group('data-showcase', 'rpiPicoMount').getAttribute('aria-pressed'), 'true');
+  assert.equal(w.studio.inspect().sliceOnly, false);
+  clean(w);
+});

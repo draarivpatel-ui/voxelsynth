@@ -125,7 +125,7 @@ function createWorkspace(options = {}) {
     },
     getComputedStyle: () => ({ getPropertyValue: name => ({ '--line': '#dcded6', '--line-strong': '#9ba89b', '--panel': '#ffffff', '--ink': '#20252a', '--ink-soft': '#59616a', '--voxel-a': '#849cb0', '--slice': '#ad400b' }[name] || '') }),
     setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; }, clearTimeout: id => timers.delete(id),
-    setInterval: callback => { const id = ++nextTimer; timers.set(id, { callback, delay: 0, interval: true }); return id; }, clearInterval: id => timers.delete(id),
+    setInterval: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay: delay || 0, interval: true }); return id; }, clearInterval: id => timers.delete(id),
     addEventListener: (type, handler) => windowEvents.set(type, handler),
     location: options.location === undefined ? { href: 'https://aariv.me/voxelsynth/', hash: '' } : options.location,
     innerWidth: options.innerWidth === undefined ? 1024 : options.innerWidth,

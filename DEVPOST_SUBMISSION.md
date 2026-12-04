@@ -31,7 +31,7 @@ Export correctness also required more than writing plausible files. Precision lo
 - Counted edge, winding, vertex-link, component, genus, area and volume diagnostics.
 - Six build orientations compared with deterministic support, mass, time and layer-profile estimates.
 - Share links restore the part and laboratory settings through a strict `#vs=` codec.
-- The documented verification run reports 569 tests passed, 0 failed and 0 skipped across five suites.
+- The documented verification run reports 572 tests passed, 0 failed and 0 skipped across five suites.
 - The app runs locally with no runtime dependencies, accounts, uploads or build step.
 
 ## What we learned
